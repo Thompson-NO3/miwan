@@ -260,8 +260,12 @@ jobs:
       - name: Package Firmware
         run: |
           sudo tar cfJ thompson.tar.xz /mnt/build_wrt
-          cd ./wrt/ && mkdir ./upload/
-
+          mkdir -vp ./wrt/upload
+          mv -v thompson.tar.xz ./wrt/upload/
+          cd ./wrt/upload
+          split -b 50M thompson.tar.xz && rm -fv thompson.tar.xz
+          cd ..
+          
           cp -f ./.config ./upload/Config-"$WRT_CONFIG"-"$WRT_INFO"-"$WRT_BRANCH"-"$WRT_DATE".txt
 
           if [[ "$WRT_TEST" != 'true' ]]; then
@@ -286,7 +290,7 @@ jobs:
         uses: softprops/action-gh-release@master
         with:
           tag_name: ${{env.WRT_CONFIG}}-${{env.WRT_INFO}}-${{env.WRT_BRANCH}}-${{env.WRT_DATE}}
-          files: ./thompson.tar.xz
+          files: ./wrt/upload/*
           body: |
             这是个平台固件包，内含多个设备！
             请注意选择你需要的设备固件！
